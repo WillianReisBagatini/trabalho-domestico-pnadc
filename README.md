@@ -3,7 +3,7 @@
 **A diferença de renda de um casal explica a divisão do trabalho doméstico?**
 
 Trabalho da disciplina Economia do Trabalho, Ciências Econômicas (UFSC).
-Autor: Willian Reis Bagatini.
+Autores: Camila Sousa, Andrei Lima e Willian Reis Bagatini.
 
 O projeto estima, com os microdados da PNAD Contínua 2022, como as horas de trabalho doméstico de esposas e maridos variam com a participação do marido na renda do casal, com a composição racial do casal e com a escolaridade.
 
