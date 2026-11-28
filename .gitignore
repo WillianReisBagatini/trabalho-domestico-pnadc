@@ -1,0 +1,11 @@
+# Microdados da PNAD e bases intermediárias (grandes; o script baixa de novo)
+trabalho_domestico_pnadc/dados/
+*.rds
+*.zip
+*.txt.gz
+
+# Arquivos do R e do RStudio
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
