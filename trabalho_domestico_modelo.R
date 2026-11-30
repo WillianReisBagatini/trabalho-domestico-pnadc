@@ -19,7 +19,7 @@
 #   graficos_final/grafico_horas_por_renda_2022.png
 #   graficos_final/grafico_diferenca_vs_casal_branco_esposas_2022.png
 #   resultados_final/resultados_modelos_2022.txt
-#   boxplots_final/  (5 boxplots descritivos + estatisticas_boxplots_2022.txt)
+#   boxplots_final/  (6 boxplots descritivos + estatisticas_boxplots_2022.txt)
 # =============================================================================
 
 
@@ -322,10 +322,10 @@ rotulo_raca <- c(Branca = "Branco(a)", Parda = "Pardo(a)", Preta = "Preto(a)")
 
 # Uma linha por pessoa (esposa ou marido)
 pessoas_box <- bind_rows(
-  casais %>% transmute(sexo = "Esposas", horas = horas_dom_m, raca = raca_m,
-                       estudo = estudo_m, composicao, s_marido, peso),
-  casais %>% transmute(sexo = "Maridos", horas = horas_dom_h, raca = raca_h,
-                       estudo = estudo_h, composicao, s_marido, peso)) %>%
+  casais %>% transmute(sexo = "Esposas", horas = horas_dom_m, horas_trab = horas_trab_m,
+                       raca = raca_m, estudo = estudo_m, composicao, s_marido, peso),
+  casais %>% transmute(sexo = "Maridos", horas = horas_dom_h, horas_trab = horas_trab_h,
+                       raca = raca_h, estudo = estudo_h, composicao, s_marido, peso)) %>%
   mutate(sexo   = factor(sexo, levels = c("Esposas", "Maridos")),
          raca   = factor(unname(rotulo_raca[raca]), levels = unname(rotulo_raca)),
          faixa_estudo = cut(estudo, breaks = c(-Inf, 4, 8, 11, 15, Inf),
@@ -338,7 +338,8 @@ legenda_box <- paste0("Caixa: 25º a 75º percentil; linha: mediana; hastes: lim
                       "superior (até 1,5 x a altura da caixa);\nlosango: média. Valores além ",
                       "dos limites não exibidos. Ponderado pelo peso amostral.")
 
-grafico_box <- function(res, xvar, xlab, titulo, subtitulo, horizontal = FALSE) {
+grafico_box <- function(res, xvar, xlab, titulo, subtitulo, horizontal = FALSE,
+                        ylab = "Horas semanais de afazeres domésticos e/ou cuidados") {
   dodge <- position_dodge(width = 0.8)
   g <- ggplot(res, aes(x = .data[[xvar]], fill = sexo, group = interaction(.data[[xvar]], sexo))) +
     # barras horizontais nas pontas das hastes (limites inferior e superior)
@@ -350,8 +351,7 @@ grafico_box <- function(res, xvar, xlab, titulo, subtitulo, horizontal = FALSE) 
     geom_point(aes(y = media), position = dodge, shape = 23, size = 2.4,
                fill = "white", colour = "grey15") +
     scale_fill_manual(NULL, values = cores_conj) +
-    scale_y_continuous("Horas semanais de afazeres domésticos e/ou cuidados",
-                       breaks = seq(0, 120, 10)) +
+    scale_y_continuous(ylab, breaks = seq(0, 120, 10)) +
     labs(x = xlab, title = titulo, subtitle = subtitulo,
          caption = paste0("Fonte: IBGE, PNAD Contínua (5ª visita), ", ano, ".\n",
                           legenda_box)) +
@@ -373,6 +373,17 @@ salvar_box <- function(g, nome, largura = 10, altura = 6.5) {
 }
 
 box_sexo   <- resumo_box(pessoas_box, sexo)
+
+# Trabalho doméstico e trabalho remunerado (mercado), lado a lado.
+# Horas de trabalho remunerado = horas habituais em todos os trabalhos
+# (VD4031); quem não trabalha entra com 0, como no modelo.
+pessoas_trab <- bind_rows(
+  pessoas_box %>% transmute(sexo, peso, horas,
+                            tipo = "Trabalho doméstico\n(afazeres e cuidados)"),
+  pessoas_box %>% transmute(sexo, peso, horas = horas_trab,
+                            tipo = "Trabalho remunerado\n(mercado de trabalho)")) %>%
+  mutate(tipo = factor(tipo, levels = unique(tipo)))
+box_tipo   <- resumo_box(pessoas_trab, tipo, sexo)
 box_raca   <- resumo_box(pessoas_box, sexo, raca)
 box_comp   <- resumo_box(pessoas_box, sexo, composicao)
 box_estudo <- resumo_box(pessoas_box, sexo, faixa_estudo)
@@ -382,6 +393,14 @@ salvar_box(grafico_box(box_sexo, "sexo", NULL,
                        "Horas domésticas de esposas e maridos",
                        paste("Casais heterossexuais de", idade_min, "a", idade_max, "anos,", ano)),
            "boxplot_1_sexo", largura = 7)
+
+salvar_box(grafico_box(box_tipo, "tipo", NULL,
+                       "Horas de trabalho doméstico e remunerado de esposas e maridos",
+                       paste0("Casais heterossexuais de ", idade_min, " a ", idade_max, " anos, ",
+                              ano, ". Trabalho remunerado: horas habituais em todos os ",
+                              "trabalhos; 0 para quem não trabalha"),
+                       ylab = "Horas semanais"),
+           "boxplot_1b_sexo_domestico_e_remunerado", largura = 9)
 
 salvar_box(grafico_box(box_raca, "raca", "Cor ou raça da própria pessoa",
                        "Horas domésticas por sexo e cor ou raça",
@@ -408,7 +427,7 @@ capture.output({
   cat("Estatísticas dos boxplots (horas semanais, ponderadas pelo peso amostral)\n")
   cat("p25/p50/p75 = percentis (p50 = mediana); lim_inf/lim_sup = limites das hastes\n")
   cat("pct_acima_lim_sup = % de pessoas acima do limite superior (outliers)\n")
-  for (nm in c("box_sexo", "box_raca", "box_comp", "box_estudo", "box_renda")) {
+  for (nm in c("box_sexo", "box_tipo", "box_raca", "box_comp", "box_estudo", "box_renda")) {
     cat("\n---", nm, "---\n")
     print(as.data.frame(get(nm) %>% mutate(media = round(media, 1))), row.names = FALSE)
   }
