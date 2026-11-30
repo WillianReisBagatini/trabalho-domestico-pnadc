@@ -187,6 +187,26 @@ cores_conj <- c(Esposas = "#B5532F", Maridos = "#1F4E79")
 fonte      <- paste0("Fonte: IBGE, PNAD Contínua (5ª visita), ", ano,
                      ". MQO ponderado com o desenho amostral; faixas: IC de 95%.")
 
+# Quebra textos longos em linhas, para não ficarem cortados na imagem.
+# n = número máximo de caracteres por linha; quebras já escritas (\n) ficam.
+quebrar <- function(txt, n) {
+  if (is.null(txt)) return(NULL)
+  linhas <- strsplit(txt, "\n", fixed = TRUE)[[1]]
+  paste(vapply(linhas, function(l) paste(strwrap(l, width = n), collapse = "\n"), ""),
+        collapse = "\n")
+}
+
+# Salva o gráfico ajustando título, subtítulo e nota à largura da imagem
+# (caracteres por polegada aproximados para cada tamanho de fonte usado).
+salvar_grafico <- function(g, arquivo, largura, altura) {
+  lb <- g$labels
+  g  <- g + labs(title    = quebrar(lb$title,    floor(largura * 8.5)),
+                 subtitle = quebrar(lb$subtitle, floor(largura * 11)),
+                 caption  = quebrar(lb$caption,  floor(largura * 12.5)))
+  print(g)
+  ggsave(arquivo, g, width = largura, height = altura, dpi = 300, bg = "white")
+}
+
 
 # ---- 6. Gráfico 1: horas de esposas e maridos pela renda relativa ------------
 # Margens preditivas: para cada participação do marido na renda, prevê as
@@ -240,9 +260,9 @@ grafico_renda <- ggplot(prev_renda, aes(x = s_marido, y = valor,
         legend.position = "top", legend.justification = "left",
         plot.margin = margin(15, 20, 10, 15))
 
-print(grafico_renda)
-ggsave(file.path(pasta_graficos, paste0("grafico_horas_por_renda_", ano, ".png")),
-       grafico_renda, width = 11, height = 6.5, dpi = 300, bg = "white")
+salvar_grafico(grafico_renda,
+               file.path(pasta_graficos, paste0("grafico_horas_por_renda_", ano, ".png")),
+               largura = 11, altura = 6.5)
 
 
 # ---- 7. Gráfico 2: diferença em relação ao casal branco, por escolaridade ----
@@ -273,7 +293,9 @@ grafico_diferenca <- ggplot(dif_estudo, aes(x = estudo, y = valor)) +
        title = "Diferença nas horas domésticas da esposa em relação ao casal branco, por escolaridade",
        subtitle = paste0("Acima de 0: mais horas que no casal branco. Pontos: diferença ",
                          "significativa a 5% (a faixa não cruza o 0), ", ano),
-       caption = paste(fonte, "Faixas: IC da diferença; demais características mantidas.")) +
+       caption = paste0("Fonte: IBGE, PNAD Contínua (5ª visita), ", ano,
+                        ". MQO ponderado com o desenho amostral. Faixas: IC de 95% da ",
+                        "diferença; demais características mantidas.")) +
   theme_bw(base_size = 13) +
   theme(plot.title = element_text(face = "bold", size = 15),
         plot.subtitle = element_text(colour = "grey35", size = 11),
@@ -282,10 +304,10 @@ grafico_diferenca <- ggplot(dif_estudo, aes(x = estudo, y = valor)) +
         strip.background = element_rect(fill = "grey95"),
         panel.grid.minor = element_blank())
 
-print(grafico_diferenca)
-ggsave(file.path(pasta_graficos,
-                 paste0("grafico_diferenca_vs_casal_branco_esposas_", ano, ".png")),
-       grafico_diferenca, width = 12, height = 9, dpi = 300, bg = "white")
+salvar_grafico(grafico_diferenca,
+               file.path(pasta_graficos,
+                         paste0("grafico_diferenca_vs_casal_branco_esposas_", ano, ".png")),
+               largura = 12, altura = 9)
 
 
 # ---- 8. Boxplots descritivos -------------------------------------------------
@@ -339,7 +361,7 @@ legenda_box <- paste0("Caixa: 25º a 75º percentil; linha: mediana; hastes: lim
                       "dos limites não exibidos. Ponderado pelo peso amostral.")
 
 grafico_box <- function(res, xvar, xlab, titulo, subtitulo, horizontal = FALSE,
-                        ylab = "Horas semanais de afazeres domésticos e/ou cuidados") {
+                        ylab = "Horas semanais de afazeres\ndomésticos e/ou cuidados") {
   dodge <- position_dodge(width = 0.8)
   g <- ggplot(res, aes(x = .data[[xvar]], fill = sexo, group = interaction(.data[[xvar]], sexo))) +
     # barras horizontais nas pontas das hastes (limites inferior e superior)
@@ -362,14 +384,15 @@ grafico_box <- function(res, xvar, xlab, titulo, subtitulo, horizontal = FALSE,
           plot.title.position = "plot", plot.caption.position = "plot",
           legend.position = "top", legend.justification = "left",
           panel.grid.minor = element_blank())
-  if (horizontal) g <- g + coord_flip() + scale_x_discrete(limits = rev)
+  # Na horizontal, inverte a legenda para seguir a ordem das barras (de cima para baixo)
+  if (horizontal) g <- g + coord_flip() + scale_x_discrete(limits = rev) +
+    guides(fill = guide_legend(reverse = TRUE))
   g
 }
 
 salvar_box <- function(g, nome, largura = 10, altura = 6.5) {
-  print(g)
-  ggsave(file.path(pasta_boxplots, paste0(nome, "_", ano, ".png")),
-         g, width = largura, height = altura, dpi = 300, bg = "white")
+  salvar_grafico(g, file.path(pasta_boxplots, paste0(nome, "_", ano, ".png")),
+                 largura = largura, altura = altura)
 }
 
 box_sexo   <- resumo_box(pessoas_box, sexo)
