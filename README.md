@@ -73,7 +73,7 @@ Todas ficam em `trabalho_domestico_pnadc/`:
 | `graficos_final/grafico_horas_por_renda_2022.png` | Horas previstas de esposas e maridos pela participação do marido na renda, com o ponto mínimo das esposas |
 | `graficos_final/grafico_diferenca_vs_casal_branco_esposas_2022.png` | Diferença nas horas das esposas em relação ao casal branco, por escolaridade, com o IC de 95% da diferença |
 | `resultados_final/resultados_modelos_2022.txt` | Saída dos dois modelos, testes de Wald e valores dos gráficos |
-| `boxplots_final/` | Seis boxplots descritivos (por sexo; horas de trabalho doméstico e de trabalho remunerado lado a lado; raça; composição racial; escolaridade; renda relativa) e suas estatísticas |
+| `boxplots_final/` | Sete boxplots descritivos (por sexo; horas de trabalho doméstico e de trabalho remunerado lado a lado; raça; composição racial; escolaridade; renda relativa, para o trabalho doméstico e para o remunerado) e suas estatísticas |
 
 Os gráficos e resultados da última execução estão neste repositório, nessa mesma pasta. Os microdados baixados (pasta `dados/`) não fazem parte do repositório.
 

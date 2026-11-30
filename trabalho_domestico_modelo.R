@@ -19,7 +19,7 @@
 #   graficos_final/grafico_horas_por_renda_2022.png
 #   graficos_final/grafico_diferenca_vs_casal_branco_esposas_2022.png
 #   resultados_final/resultados_modelos_2022.txt
-#   boxplots_final/  (6 boxplots descritivos + estatisticas_boxplots_2022.txt)
+#   boxplots_final/  (7 boxplots descritivos + estatisticas_boxplots_2022.txt)
 # =============================================================================
 
 
@@ -411,6 +411,8 @@ box_raca   <- resumo_box(pessoas_box, sexo, raca)
 box_comp   <- resumo_box(pessoas_box, sexo, composicao)
 box_estudo <- resumo_box(pessoas_box, sexo, faixa_estudo)
 box_renda  <- resumo_box(pessoas_box, sexo, faixa_renda)
+# Mesmas faixas de renda relativa, mas com as horas de trabalho REMUNERADO
+box_renda_trab <- resumo_box(pessoas_box %>% mutate(horas = horas_trab), sexo, faixa_renda)
 
 salvar_box(grafico_box(box_sexo, "sexo", NULL,
                        "Horas domésticas de esposas e maridos",
@@ -446,11 +448,20 @@ salvar_box(grafico_box(box_renda, "faixa_renda", "Participação do MARIDO na re
                        paste("Esposas e maridos, por faixa de participação do marido na renda,", ano)),
            "boxplot_5_sexo_renda_relativa")
 
+salvar_box(grafico_box(box_renda_trab, "faixa_renda",
+                       "Participação do MARIDO na renda do trabalho do casal",
+                       "Horas de trabalho remunerado por sexo e renda relativa",
+                       paste0("Esposas e maridos, por faixa de participação do marido na renda, ",
+                              ano, ". Horas habituais em todos os trabalhos; 0 para quem não trabalha"),
+                       ylab = "Horas semanais de\ntrabalho remunerado"),
+           "boxplot_5b_sexo_renda_relativa_trabalho_remunerado")
+
 capture.output({
   cat("Estatísticas dos boxplots (horas semanais, ponderadas pelo peso amostral)\n")
   cat("p25/p50/p75 = percentis (p50 = mediana); lim_inf/lim_sup = limites das hastes\n")
   cat("pct_acima_lim_sup = % de pessoas acima do limite superior (outliers)\n")
-  for (nm in c("box_sexo", "box_tipo", "box_raca", "box_comp", "box_estudo", "box_renda")) {
+  for (nm in c("box_sexo", "box_tipo", "box_raca", "box_comp", "box_estudo", "box_renda",
+               "box_renda_trab")) {
     cat("\n---", nm, "---\n")
     print(as.data.frame(get(nm) %>% mutate(media = round(media, 1))), row.names = FALSE)
   }
