@@ -20,6 +20,7 @@
 #   graficos_final/grafico_diferenca_vs_casal_branco_esposas_2022.png
 #   resultados_final/resultados_modelos_2022.txt
 #   boxplots_final/  (7 boxplots descritivos + estatisticas_boxplots_2022.txt)
+#   graficos_slides/ (os gráficos da apresentação, sem título, no tamanho dos slides)
 # =============================================================================
 
 
@@ -280,29 +281,34 @@ dif_estudo <- bind_rows(lapply(niveis_comp[-1], function(cp) {
   mutate(composicao    = factor(composicao, levels = niveis_comp[-1]),
          significativo = ic95_inf > 0 | ic95_sup < 0)
 
-grafico_diferenca <- ggplot(dif_estudo, aes(x = estudo, y = valor)) +
-  geom_hline(yintercept = 0, colour = "grey40", linewidth = 0.6) +
-  geom_ribbon(aes(ymin = ic95_inf, ymax = ic95_sup),
-              fill = cores_conj[["Esposas"]], alpha = 0.18) +
-  geom_line(colour = cores_conj[["Esposas"]], linewidth = 1.1) +
-  geom_point(data = filter(dif_estudo, significativo),
-             colour = cores_conj[["Esposas"]], size = 1.6) +
-  facet_wrap(~ composicao, ncol = 3) +
-  scale_x_continuous("Anos de estudo da esposa", breaks = c(0, 4, 8, 11, 15)) +
-  labs(y = "Diferença de horas semanais da esposa\nem relação ao casal homem branco + mulher branca",
-       title = "Diferença nas horas domésticas da esposa em relação ao casal branco, por escolaridade",
-       subtitle = paste0("Acima de 0: mais horas que no casal branco. Pontos: diferença ",
-                         "significativa a 5% (a faixa não cruza o 0), ", ano),
-       caption = paste0("Fonte: IBGE, PNAD Contínua (5ª visita), ", ano,
-                        ". MQO ponderado com o desenho amostral. Faixas: IC de 95% da ",
-                        "diferença; demais características mantidas.")) +
-  theme_bw(base_size = 13) +
-  theme(plot.title = element_text(face = "bold", size = 15),
-        plot.subtitle = element_text(colour = "grey35", size = 11),
-        plot.caption = element_text(colour = "grey45", size = 9.5, hjust = 0),
-        plot.title.position = "plot", plot.caption.position = "plot",
-        strip.background = element_rect(fill = "grey95"),
-        panel.grid.minor = element_blank())
+# Função para poder desenhar todas as composições ou só algumas (slides)
+fazer_grafico_diferenca <- function(dados, ncol = 3) {
+  ggplot(dados, aes(x = estudo, y = valor)) +
+    geom_hline(yintercept = 0, colour = "grey40", linewidth = 0.6) +
+    geom_ribbon(aes(ymin = ic95_inf, ymax = ic95_sup),
+                fill = cores_conj[["Esposas"]], alpha = 0.18) +
+    geom_line(colour = cores_conj[["Esposas"]], linewidth = 1.1) +
+    geom_point(data = filter(dados, significativo),
+               colour = cores_conj[["Esposas"]], size = 1.6) +
+    facet_wrap(~ composicao, ncol = ncol) +
+    scale_x_continuous("Anos de estudo da esposa", breaks = c(0, 4, 8, 11, 15)) +
+    labs(y = "Diferença de horas semanais da esposa\nem relação ao casal homem branco + mulher branca",
+         title = "Diferença nas horas domésticas da esposa em relação ao casal branco, por escolaridade",
+         subtitle = paste0("Acima de 0: mais horas que no casal branco. Pontos: diferença ",
+                           "significativa a 5% (a faixa não cruza o 0), ", ano),
+         caption = paste0("Fonte: IBGE, PNAD Contínua (5ª visita), ", ano,
+                          ". MQO ponderado com o desenho amostral. Faixas: IC de 95% da ",
+                          "diferença; demais características mantidas.")) +
+    theme_bw(base_size = 13) +
+    theme(plot.title = element_text(face = "bold", size = 15),
+          plot.subtitle = element_text(colour = "grey35", size = 11),
+          plot.caption = element_text(colour = "grey45", size = 9.5, hjust = 0),
+          plot.title.position = "plot", plot.caption.position = "plot",
+          strip.background = element_rect(fill = "grey95"),
+          panel.grid.minor = element_blank())
+}
+
+grafico_diferenca <- fazer_grafico_diferenca(dif_estudo)
 
 salvar_grafico(grafico_diferenca,
                file.path(pasta_graficos,
@@ -505,5 +511,48 @@ capture.output({
         row.names = FALSE)
 }, file = file.path(pasta_resultados, paste0("resultados_modelos_", ano, ".txt")))
 
+# ---- 10. Versões dos gráficos para os slides -------------------------------
+# Os mesmos gráficos, sem título, subtítulo e nota (o slide tem título e
+# fonte próprios), com letras maiores e no formato do espaço de cada slide.
+pasta_slides <- file.path(pasta_projeto, "graficos_slides")
+dir.create(pasta_slides, recursive = TRUE, showWarnings = FALSE)
+
+para_slide <- function(g) {
+  g + labs(title = NULL, subtitle = NULL, caption = NULL) +
+    theme(axis.text    = element_text(size = 13),
+          axis.title   = element_text(size = 14),
+          legend.text  = element_text(size = 14),
+          strip.text   = element_text(size = 13),
+          plot.margin  = margin(10, 15, 10, 10))
+}
+
+salvar_slide <- function(g, nome, largura, altura) {
+  ggsave(file.path(pasta_slides, paste0(nome, ".png")), para_slide(g),
+         width = largura, height = altura, dpi = 300, bg = "white")
+}
+
+# Slide "o problema": trabalho doméstico e remunerado
+salvar_slide(grafico_box(box_tipo, "tipo", NULL, NULL, NULL, ylab = "Horas semanais"),
+             "slide_problema_domestico_e_remunerado", largura = 8.5, altura = 5)
+
+# Slide "dados brutos": horas domésticas por renda relativa
+salvar_slide(grafico_box(box_renda, "faixa_renda",
+                         "Participação do MARIDO na renda do trabalho do casal", NULL, NULL),
+             "slide_brutos_renda_relativa", largura = 9.2, altura = 5)
+
+# Slide "resultado 1": curva das horas previstas pela renda relativa
+salvar_slide(grafico_renda, "slide_resultado_renda", largura = 10.5, altura = 5)
+
+# Slide "resultado 2": só as três composições discutidas na apresentação
+tres_comp <- niveis_comp[c(2, 3, 4)]   # pardo + parda, preto + preta, branco + parda
+salvar_slide(fazer_grafico_diferenca(
+               dif_estudo %>% filter(composicao %in% tres_comp) %>%
+                 mutate(composicao = factor(composicao, levels = tres_comp))) +
+               labs(y = "Diferença em relação\nao casal branco (h)"),
+             "slide_resultado_raca_3_composicoes", largura = 13, altura = 3.6)
+
+# Apêndice: todas as composições
+salvar_slide(grafico_diferenca, "slide_apendice_todas_composicoes", largura = 10, altura = 6.8)
+
 cat("\nPronto. Arquivos salvos em:\n  ", normalizePath(pasta_graficos), "\n  ",
-    normalizePath(pasta_resultados), "\n")
+    normalizePath(pasta_resultados), "\n  ", normalizePath(pasta_slides), "\n")
