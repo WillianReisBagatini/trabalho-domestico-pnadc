@@ -1,0 +1,71 @@
+Estatísticas dos boxplots (horas semanais, ponderadas pelo peso amostral)
+p25/p50/p75 = percentis (p50 = mediana); lim_inf/lim_sup = limites das hastes
+pct_acima_lim_sup = % de pessoas acima do limite superior (outliers)
+
+--- box_sexo ---
+    sexo pessoas_na_amostra p25 p50 p75 lim_inf lim_sup pct_acima_lim_sup media
+ Esposas              53926  10  20  30       0      60               2.4  22.9
+ Maridos              53926   4   8  14       0      29               4.9  10.2
+
+--- box_tipo ---
+                                       tipo    sexo pessoas_na_amostra p25 p50 p75 lim_inf lim_sup pct_acima_lim_sup media
+  Trabalho doméstico\n(afazeres e cuidados) Esposas              53926  10  20  30       0      60               2.4  22.9
+  Trabalho doméstico\n(afazeres e cuidados) Maridos              53926   4   8  14       0      29               4.9  10.2
+ Trabalho remunerado\n(mercado de trabalho) Esposas              53926   0  30  40       0     100               0.0  24.2
+ Trabalho remunerado\n(mercado de trabalho) Maridos              53926  40  40  45      33      52               9.4  40.2
+
+--- box_raca ---
+    sexo      raca pessoas_na_amostra p25 p50 p75 lim_inf lim_sup pct_acima_lim_sup media
+ Esposas Branco(a)              22525  10  20  30       0      60               2.2  21.8
+ Esposas  Pardo(a)              26663  12  20  30       0      57               4.4  24.0
+ Esposas  Preto(a)               4738  12  20  30       0      56               4.3  23.3
+ Maridos Branco(a)              21839   4  10  14       0      28               5.0  10.4
+ Maridos  Pardo(a)              26437   4   8  14       0      29               4.7  10.0
+ Maridos  Preto(a)               5650   4   8  14       0      28               5.2  10.4
+
+--- box_comp ---
+    sexo                   composicao pessoas_na_amostra p25 p50 p75 lim_inf lim_sup pct_acima_lim_sup media
+ Esposas Homem branco + mulher branca              15706  10  20  30       0      60               2.2  21.3
+ Esposas   Homem pardo + mulher parda              19754  12  20  30       0      57               4.4  24.0
+ Esposas   Homem preto + mulher preta               2266  12  20  30       0      56               4.8  24.0
+ Esposas  Homem branco + mulher parda               4922  12  20  30       0      56               4.6  23.6
+ Esposas  Homem branco + mulher preta               1211  12  20  30       0      56               4.1  23.0
+ Esposas  Homem pardo + mulher branca               5422  10  20  30       0      60               2.5  23.1
+ Esposas   Homem pardo + mulher preta               1261  12  20  30       0      56               3.4  22.2
+ Esposas  Homem preto + mulher branca               1397  10  20  30       0      60               1.5  21.6
+ Esposas   Homem preto + mulher parda               1987  12  20  35       0      68               2.9  24.9
+ Maridos Homem branco + mulher branca              15706   4  10  14       0      28               5.2  10.5
+ Maridos   Homem pardo + mulher parda              19754   4   8  14       0      28               4.7  10.0
+ Maridos   Homem preto + mulher preta               2266   4   8  14       0      28               5.3  10.3
+ Maridos  Homem branco + mulher parda               4922   4   8  14       0      28               4.6  10.1
+ Maridos  Homem branco + mulher preta               1211   4   8  14       0      28               4.6  10.4
+ Maridos  Homem pardo + mulher branca               5422   4   8  14       0      28               4.9  10.2
+ Maridos   Homem pardo + mulher preta               1261   4   8  14       0      29               4.1   9.9
+ Maridos  Homem preto + mulher branca               1397   5  10  15       0      30               2.2  10.7
+ Maridos   Homem preto + mulher parda               1987   3   8  14       0      30               3.8  10.3
+
+--- box_estudo ---
+    sexo faixa_estudo pessoas_na_amostra p25 p50 p75 lim_inf lim_sup pct_acima_lim_sup media
+ Esposas        0 a 4               4556  14  21  35       0      66               2.3  25.5
+ Esposas        5 a 8               9759  14  21  35       0      65               2.4  25.6
+ Esposas       9 a 11               7687  14  21  35       0      66               2.6  25.4
+ Esposas      12 a 15              21390  12  20  30       0      57               4.3  23.2
+ Esposas   16 ou mais              10534  10  15  24       0      45               4.8  18.4
+ Maridos        0 a 4               7186   2   7  12       0      27               4.3   8.5
+ Maridos        5 a 8              12296   3   8  14       0      30               2.0   9.4
+ Maridos       9 a 11               8149   4   8  14       0      28               4.5   9.9
+ Maridos      12 a 15              18931   5  10  15       0      30               3.1  10.8
+ Maridos   16 ou mais               7364   5  10  15       0      30               3.7  11.0
+
+--- box_renda ---
+    sexo faixa_renda pessoas_na_amostra p25 p50 p75 lim_inf lim_sup pct_acima_lim_sup media
+ Esposas     Até 20%               4267  10  15  25       0      45               2.9  18.3
+ Esposas    20 a 40%               2513  10  15  21       0      37               5.9  17.2
+ Esposas    40 a 60%              13909  10  15  21       0      36               5.9  17.6
+ Esposas    60 a 80%               8109  10  16  25       0      47               4.1  19.2
+ Esposas Mais de 80%              25128  16  28  40       0      76               2.3  29.4
+ Maridos     Até 20%               4267   5  10  20       0      42               2.4  13.8
+ Maridos    20 a 40%               2513   5  10  15       0      30               4.1  11.5
+ Maridos    40 a 60%              13909   5  10  15       0      30               2.6  11.0
+ Maridos    60 a 80%               8109   4   8  14       0      28               4.3  10.1
+ Maridos Mais de 80%              25128   3   7  12       0      25               4.6   9.0

@@ -39,6 +39,24 @@ horas = composição racial × anos de estudo (da própria pessoa)
 
 A renda relativa entra com o termo ao quadrado para permitir uma relação em U, como em Bittman et al. (2003). A interação entre composição racial e escolaridade segue Tomás e Silveira (2025).
 
+## Principais resultados
+
+Amostra: 53.926 casais. Saída completa em [`resultados_modelos_2022.txt`](trabalho_domestico_pnadc/resultados_final/resultados_modelos_2022.txt).
+
+**1. Renda relativa: U para as esposas, quase reta para os maridos.** As horas domésticas da esposa são mínimas (21,1 h por semana) quando o marido tem cerca de 43% da renda do casal e voltam a subir quando ela ganha mais que ele (23,2 h quando ela ganha toda a renda). As do marido caem pouco, de 12,1 h para 9,5 h.
+
+![Horas domésticas previstas de esposas e maridos pela participação do marido na renda](trabalho_domestico_pnadc/graficos_final/grafico_horas_por_renda_2022.png)
+
+**2. Raça e escolaridade: o estudo reduz mais o trabalho doméstico das mulheres brancas.** Cada ano de estudo reduz 0,32 h por semana as horas da esposa do casal branco e só 0,07 h no casal pardo + parda; no casal preto + preta, não reduz. Com ensino superior, as esposas dos casais preto + preta e preto + parda fazem cerca de 2 h a mais que a do casal branco.
+
+![Diferença nas horas domésticas da esposa em relação ao casal branco, por escolaridade](trabalho_domestico_pnadc/graficos_final/grafico_diferenca_vs_casal_branco_esposas_2022.png)
+
+**3. Trabalho doméstico e remunerado.** As esposas fazem mais que o dobro das horas domésticas dos maridos (medianas de 20 h e 8 h), e os maridos concentram as horas de trabalho remunerado.
+
+![Horas de trabalho doméstico e remunerado de esposas e maridos](trabalho_domestico_pnadc/boxplots_final/boxplot_1b_sexo_domestico_e_remunerado_2022.png)
+
+Os demais boxplots (por raça, composição racial, escolaridade e renda relativa) estão em [`boxplots_final/`](trabalho_domestico_pnadc/boxplots_final).
+
 ## Como rodar
 
 1. Abra `trabalho_domestico_modelo.R` no RStudio.
@@ -57,7 +75,7 @@ Todas ficam em `trabalho_domestico_pnadc/`:
 | `resultados_final/resultados_modelos_2022.txt` | Saída dos dois modelos, testes de Wald e valores dos gráficos |
 | `boxplots_final/` | Seis boxplots descritivos (por sexo; horas de trabalho doméstico e de trabalho remunerado lado a lado; raça; composição racial; escolaridade; renda relativa) e suas estatísticas |
 
-Os microdados baixados (pasta `dados/`) não fazem parte do repositório.
+Os gráficos e resultados da última execução estão neste repositório, nessa mesma pasta. Os microdados baixados (pasta `dados/`) não fazem parte do repositório.
 
 ## Referências
 
