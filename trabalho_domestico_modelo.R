@@ -336,7 +336,7 @@ inclinacoes <- bind_rows(lapply(niveis_comp, function(cp) {
 }))
 
 # Horas previstas (médias entre os casais) por anos de estudo da esposa
-comp_estudo <- niveis_comp[c(1, 2, 3)]   # branco + branca, pardo + parda, preto + preta
+comp_estudo <- niveis_comp               # todas as composições raciais
 prev_estudo <- bind_rows(lapply(comp_estudo, function(cp) {
   bind_rows(lapply(0:16, function(e) {
     m <- modelos$Esposas
@@ -351,23 +351,21 @@ rotulos_incl <- inclinacoes %>%
   mutate(composicao = factor(composicao, levels = comp_estudo),
          rotulo = paste0(ifelse(horas_por_ano_estudo > 0, "+", ""),
                          num_br(horas_por_ano_estudo, 2), " h por ano de estudo\n",
-                         ifelse(p_valor < 0.05, "diferente de zero a 5%",
-                                "não difere de zero a 5%"),
-                         " (p = ", formatC(p_valor, format = "g", digits = 2,
-                                           decimal.mark = ","), ")"))
+                         ifelse(p_valor < 0.001, "p < 0,001",
+                                paste0("p = ", num_br(p_valor, 3)))))
 
 grafico_estudo <- ggplot(prev_estudo, aes(x = estudo, y = valor)) +
   geom_ribbon(aes(ymin = ic95_inf, ymax = ic95_sup),
               fill = cores_conj[["Esposas"]], alpha = 0.18) +
   geom_line(colour = cores_conj[["Esposas"]], linewidth = 1.2) +
   geom_text(data = rotulos_incl, aes(x = 0, y = Inf, label = rotulo),
-            hjust = 0, vjust = 1.3, size = 3.8, colour = "grey20", lineheight = 0.95) +
+            hjust = 0, vjust = 1.3, size = 3.6, colour = "grey20", lineheight = 0.95) +
   facet_wrap(~ composicao, ncol = 3) +
   scale_x_continuous("Anos de estudo da esposa", breaks = c(0, 4, 8, 11, 15)) +
   scale_y_continuous("Horas semanais previstas de\nafazeres domésticos e/ou cuidados",
                      limits = c(0, NA), expand = expansion(mult = c(0, 0.3))) +
   labs(title = "Horas domésticas previstas da esposa por anos de estudo",
-       subtitle = paste0("Casais endogâmicos; demais características mantidas, ", ano),
+       subtitle = paste0("Por composição racial do casal; demais características mantidas, ", ano),
        caption = paste(fonte, "Médias das previsões entre os casais.")) +
   theme_bw(base_size = 13) +
   theme(plot.title = element_text(face = "bold", size = 15),
@@ -379,7 +377,7 @@ grafico_estudo <- ggplot(prev_estudo, aes(x = estudo, y = valor)) +
 
 salvar_grafico(grafico_estudo,
                file.path(pasta_graficos, paste0("grafico_horas_por_estudo_esposas_", ano, ".png")),
-               largura = 12, altura = 5)
+               largura = 12, altura = 10)
 
 
 # ---- 8. Boxplots descritivos -------------------------------------------------
@@ -630,8 +628,8 @@ salvar_slide(fazer_grafico_diferenca(
                labs(y = "Diferença em relação\nao casal branco (h)"),
              "slide_resultado_raca_3_composicoes", largura = 13, altura = 3.6)
 
-# Slide "resultado 2": horas previstas da própria esposa por anos de estudo
-salvar_slide(grafico_estudo, "slide_horas_por_estudo_esposas", largura = 13, altura = 4.2)
+# Slide "resultado 2": horas previstas da própria esposa por anos de estudo (todas as composições)
+salvar_slide(grafico_estudo, "slide_horas_por_estudo_esposas", largura = 10, altura = 7.4)
 
 # Apêndice: todas as composições
 salvar_slide(grafico_diferenca, "slide_apendice_todas_composicoes", largura = 10, altura = 6.8)
