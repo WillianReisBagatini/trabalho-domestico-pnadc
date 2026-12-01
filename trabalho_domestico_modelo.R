@@ -336,7 +336,10 @@ inclinacoes <- bind_rows(lapply(niveis_comp, function(cp) {
 }))
 
 # Horas previstas (médias entre os casais) por anos de estudo da esposa
-comp_estudo <- niveis_comp               # todas as composições raciais
+# Ordem dos painéis: cada linha é uma raça da esposa (branca, parda, preta)
+# e cada coluna, uma raça do marido (branco, pardo, preto)
+racas       <- c("Branca", "Parda", "Preta")
+comp_estudo <- rotulo_comp(rep(racas, times = 3), rep(racas, each = 3))
 prev_estudo <- bind_rows(lapply(comp_estudo, function(cp) {
   bind_rows(lapply(0:16, function(e) {
     m <- modelos$Esposas
