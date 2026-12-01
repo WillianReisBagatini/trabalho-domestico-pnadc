@@ -72,6 +72,7 @@ Todas ficam em `trabalho_domestico_pnadc/`:
 |---|---|
 | `graficos_final/grafico_horas_por_renda_2022.png` | Horas previstas de esposas e maridos pela participação do marido na renda, com o ponto mínimo das esposas |
 | `graficos_final/grafico_diferenca_vs_casal_branco_esposas_2022.png` | Diferença nas horas das esposas em relação ao casal branco, por escolaridade, com o IC de 95% da diferença |
+| `graficos_final/grafico_horas_por_estudo_esposas_2022.png` | Horas previstas da esposa por anos de estudo nos casais branco, pardo e preto, com o efeito de cada ano de estudo e o teste de que ele é zero |
 | `resultados_final/resultados_modelos_2022.txt` | Saída dos dois modelos, testes de Wald e valores dos gráficos |
 | `graficos_slides/` | Os gráficos usados na apresentação, gerados pelo script sem título e no formato de cada slide (inclui a versão com só três composições raciais) |
 | `boxplots_final/` | Sete boxplots descritivos (por sexo; horas de trabalho doméstico e de trabalho remunerado lado a lado; raça; composição racial; escolaridade; renda relativa, para o trabalho doméstico e para o remunerado) e suas estatísticas |

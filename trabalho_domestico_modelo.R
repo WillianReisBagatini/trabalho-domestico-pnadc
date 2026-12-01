@@ -18,6 +18,7 @@
 # Saídas (pasta trabalho_domestico_pnadc/):
 #   graficos_final/grafico_horas_por_renda_2022.png
 #   graficos_final/grafico_diferenca_vs_casal_branco_esposas_2022.png
+#   graficos_final/grafico_horas_por_estudo_esposas_2022.png
 #   resultados_final/resultados_modelos_2022.txt
 #   boxplots_final/  (7 boxplots descritivos + estatisticas_boxplots_2022.txt)
 #   graficos_slides/ (os gráficos da apresentação, sem título, no tamanho dos slides)
@@ -316,6 +317,71 @@ salvar_grafico(grafico_diferenca,
                largura = 12, altura = 9)
 
 
+# ---- 7b. Gráfico 3: efeito do estudo sobre as horas da própria esposa -------
+# Aqui não se compara com o casal branco: mede-se quanto as horas previstas
+# da esposa mudam a cada ano de estudo dentro de cada composição racial.
+# Inclinação = coeficiente de estudo_m (casal branco) + interação da
+# composição; o erro-padrão usa a variância conjunta dos dois coeficientes.
+inclinacoes <- bind_rows(lapply(niveis_comp, function(cp) {
+  m <- modelos$Esposas
+  w <- setNames(rep(0, length(coef(m))), names(coef(m)))
+  w["estudo_m"] <- 1
+  termo <- paste0("composicao", cp, ":estudo_m")
+  if (termo %in% names(w)) w[termo] <- 1          # casal branco: só estudo_m
+  est <- sum(w * coef(m))
+  ep  <- sqrt(drop(t(w) %*% vcov(m) %*% w))
+  data.frame(composicao = cp, horas_por_ano_estudo = est, erro_padrao = ep,
+             ic95_inf = est - 1.96 * ep, ic95_sup = est + 1.96 * ep,
+             p_valor = 2 * pnorm(-abs(est / ep)))
+}))
+
+# Horas previstas (médias entre os casais) por anos de estudo da esposa
+comp_estudo <- niveis_comp[c(1, 2, 3)]   # branco + branca, pardo + parda, preto + preta
+prev_estudo <- bind_rows(lapply(comp_estudo, function(cp) {
+  bind_rows(lapply(0:16, function(e) {
+    m <- modelos$Esposas
+    data.frame(composicao = cp, estudo = e,
+               t(media_prevista(m, matriz_modelo(m, list(composicao = cp, estudo_m = e)))))
+  }))
+})) %>%
+  mutate(composicao = factor(composicao, levels = comp_estudo))
+
+rotulos_incl <- inclinacoes %>%
+  filter(composicao %in% comp_estudo) %>%
+  mutate(composicao = factor(composicao, levels = comp_estudo),
+         rotulo = paste0(ifelse(horas_por_ano_estudo > 0, "+", ""),
+                         num_br(horas_por_ano_estudo, 2), " h por ano de estudo\n",
+                         ifelse(p_valor < 0.05, "diferente de zero a 5%",
+                                "não difere de zero a 5%"),
+                         " (p = ", formatC(p_valor, format = "g", digits = 2,
+                                           decimal.mark = ","), ")"))
+
+grafico_estudo <- ggplot(prev_estudo, aes(x = estudo, y = valor)) +
+  geom_ribbon(aes(ymin = ic95_inf, ymax = ic95_sup),
+              fill = cores_conj[["Esposas"]], alpha = 0.18) +
+  geom_line(colour = cores_conj[["Esposas"]], linewidth = 1.2) +
+  geom_text(data = rotulos_incl, aes(x = 0, y = Inf, label = rotulo),
+            hjust = 0, vjust = 1.3, size = 3.8, colour = "grey20", lineheight = 0.95) +
+  facet_wrap(~ composicao, ncol = 3) +
+  scale_x_continuous("Anos de estudo da esposa", breaks = c(0, 4, 8, 11, 15)) +
+  scale_y_continuous("Horas semanais previstas de\nafazeres domésticos e/ou cuidados",
+                     limits = c(0, NA), expand = expansion(mult = c(0, 0.3))) +
+  labs(title = "Horas domésticas previstas da esposa por anos de estudo",
+       subtitle = paste0("Casais endogâmicos; demais características mantidas, ", ano),
+       caption = paste(fonte, "Médias das previsões entre os casais.")) +
+  theme_bw(base_size = 13) +
+  theme(plot.title = element_text(face = "bold", size = 15),
+        plot.subtitle = element_text(colour = "grey35", size = 11),
+        plot.caption = element_text(colour = "grey45", size = 9.5, hjust = 0),
+        plot.title.position = "plot", plot.caption.position = "plot",
+        strip.background = element_rect(fill = "grey95"),
+        panel.grid.minor = element_blank())
+
+salvar_grafico(grafico_estudo,
+               file.path(pasta_graficos, paste0("grafico_horas_por_estudo_esposas_", ano, ".png")),
+               largura = 12, altura = 5)
+
+
 # ---- 8. Boxplots descritivos -------------------------------------------------
 # Distribuição das horas domésticas observadas (sem modelo), ponderada pelo
 # peso amostral. Como os pesos não entram no geom_boxplot padrão, os
@@ -509,6 +575,19 @@ capture.output({
           filter(estudo %in% c(0, 4, 8, 11, 15, 16)) %>%
           mutate(across(c(valor, ic95_inf, ic95_sup), ~ round(.x, 2))),
         row.names = FALSE)
+
+  cat("\n--- Gráfico 3: efeito de 1 ano de estudo nas horas da própria esposa ---\n")
+  cat("(coeficiente de estudo_m + interação da composição; p = teste de que é zero)\n")
+  print(inclinacoes %>%
+          mutate(across(c(horas_por_ano_estudo, erro_padrao, ic95_inf, ic95_sup),
+                        ~ round(.x, 3)),
+                 p_valor = signif(p_valor, 3)),
+        row.names = FALSE)
+  cat("\nHoras previstas da esposa por anos de estudo:\n")
+  print(prev_estudo %>%
+          filter(estudo %in% c(0, 4, 8, 11, 15, 16)) %>%
+          mutate(across(c(valor, ic95_inf, ic95_sup), ~ round(.x, 2))),
+        row.names = FALSE)
 }, file = file.path(pasta_resultados, paste0("resultados_modelos_", ano, ".txt")))
 
 # ---- 10. Versões dos gráficos para os slides -------------------------------
@@ -550,6 +629,9 @@ salvar_slide(fazer_grafico_diferenca(
                  mutate(composicao = factor(composicao, levels = tres_comp))) +
                labs(y = "Diferença em relação\nao casal branco (h)"),
              "slide_resultado_raca_3_composicoes", largura = 13, altura = 3.6)
+
+# Slide "resultado 2": horas previstas da própria esposa por anos de estudo
+salvar_slide(grafico_estudo, "slide_horas_por_estudo_esposas", largura = 13, altura = 4.2)
 
 # Apêndice: todas as composições
 salvar_slide(grafico_diferenca, "slide_apendice_todas_composicoes", largura = 10, altura = 6.8)
